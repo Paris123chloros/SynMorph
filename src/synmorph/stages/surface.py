@@ -17,6 +17,7 @@ from __future__ import annotations
 import numpy as np
 
 from synmorph.io.ply import Cloud
+from synmorph.stages.topology import edge_statistics
 
 
 class GeometryUnavailable(RuntimeError):
@@ -29,7 +30,7 @@ def _import_open3d():
     except ImportError as error:  # pragma: no cover - exercised only without the extra
         raise GeometryUnavailable(
             "surface reconstruction needs the optional geometry dependencies; "
-            "install them with: pip install synmorph[geometry]"
+            "install them with: pip install meshhelper[geometry]"
         ) from error
     return o3d
 
@@ -104,10 +105,17 @@ def measure(mesh, *, deep_checks: bool = False) -> dict:
     """
     vertices = len(mesh.vertices)
     triangles = len(mesh.triangles)
+    topo = edge_statistics(mesh)
     stats = {
         "vertices": vertices,
         "triangles": triangles,
-        "watertight": bool(mesh.is_watertight()) if triangles else False,
+        # Measured from the face array rather than taken from a library flag: on real
+        # scans Open3D's is_watertight() reports false for a closed mesh (RES-0008).
+        "watertight": topo["watertight"],
+        "boundary_edges": topo["boundary_edges"],
+        "nonmanifold_edges": topo["nonmanifold_edges"],
+        "euler_characteristic": topo["euler_characteristic"],
+        "open3d_watertight": bool(mesh.is_watertight()) if triangles else False,
         "edge_manifold": bool(mesh.is_edge_manifold()) if triangles else False,
         "vertex_manifold": bool(mesh.is_vertex_manifold()) if triangles else False,
     }

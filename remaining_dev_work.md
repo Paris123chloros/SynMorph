@@ -38,7 +38,7 @@ Status values: `proposed`, `research-required`, `approved`, `in-progress`, `bloc
 | TASK-0002 | Validate scanner export ingest assumptions | in-progress | P0 | 2026-12-01 | TASK-0001 |
 | TASK-0003 | Acquire a rigid metrology reference artifact | proposed | P0 | 2026-12-01 | - |
 | TASK-0008 | Write the Phase 1 feasibility report | proposed | P0 | 2026-12-01 | TASK-0001, TASK-0002 |
-| TASK-0013 | Scanner-only vertical slice: surface reconstruction, repair and export | in-progress | P0 | 2026-12-01 | dependency install |
+| TASK-0014 | Validate printability against the rigid reference artifact | proposed | P0 | 2026-12-01 | TASK-0003 |
 <!-- ACTIVE:END -->
 
 ## Closed

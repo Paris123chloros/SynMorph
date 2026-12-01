@@ -35,6 +35,7 @@ Shards: `history/2026-Q4.md` (current).
 | HIST-0017 | 2026-12-01 | Phase 3 bootstrap: licence, packaging, artifact store, PLY ingest, CLI, tests, CI | ARCH-0008, ARCH-0017 | TASK-0005, TASK-0006, TASK-0007 |
 | HIST-0018 | 2026-12-01 | Scanner-only slice runs end to end; Poisson output is manifold but not watertight | RES-0007, TASK-0013 | - |
 | HIST-0019 | 2026-12-01 | Package, CLI and project renamed to SynMorph to match the remote; history keeps the old name | ARCH-0019 | Q-0008 |
+| HIST-0020 | 2026-12-01 | Boundary repair added; watertightness measured from topology after an Open3D false negative | RES-0008, RES-0007 | TASK-0013 |
 
 ## Index policy
 

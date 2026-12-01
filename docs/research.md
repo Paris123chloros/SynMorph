@@ -163,3 +163,28 @@ boundary is produced by Poisson itself on an incomplete scan, not by the cleanup
 Consequence: REQ-0002 cannot be met by surface reconstruction alone. A repair stage that closes
 boundaries is required, and closed regions must be marked as hole-filled provenance rather than
 presented as measurement.
+
+<a id="res-0008"></a>
+### RES-0008 - Boundary statistics, and a library flag that is wrong
+
+```yaml
+confidence: verified
+since: 2026-12-01
+last_verified: 2026-12-01
+requirements: [REQ-0002]
+```
+
+Measured on the controller mesh at depth 8 with a 0.02 density trim: 10 boundary loops, 757 boundary
+edges, no non-manifold edges, Euler characteristic -8. That is exactly 2 - 10, so the ten holes are
+accounted for and the topology is self-consistent.
+
+Fanning each loop to its centroid adds 757 faces covering 1,425 mm2, leaving 0 boundary edges and
+Euler characteristic 2 - a closed surface of genus zero.
+
+On that closed mesh, Open3D reports `is_watertight() == False` while its own
+`is_edge_manifold(False)` and `is_vertex_manifold()` report True, there are no degenerate faces, and
+no duplicated vertex positions. The same code path returns True for a closed synthetic sphere, so
+the false negative is data-dependent rather than a general API bug.
+
+Consequence: watertightness is measured from the face array in `stages/topology.py`, and the
+library flag is reported only as a diagnostic. A boolean from a dependency is not a measurement.

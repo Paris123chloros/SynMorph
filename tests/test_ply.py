@@ -34,10 +34,10 @@ class ReadCloudTests(unittest.TestCase):
         normals = [(0.0, 0.0, 1.0)] * 8
         path = self._write("full.ply", make_binary_ply(CUBE_POINTS, colors, normals))
         cloud = read_cloud(path)
-        self.assertIsNotNone(cloud.colors)
-        self.assertIsNotNone(cloud.normals)
+        if cloud.colors is None or cloud.normals is None:
+            self.fail("expected colour and normal channels to be read")
         self.assertEqual(len(cloud.colors), 24)
-        self.assertEqual(cloud.colors[0:3], bytearray([255, 0, 0]))
+        self.assertEqual(list(cloud.colors[0:3]), [255, 0, 0])
         self.assertAlmostEqual(cloud.normals[2], 1.0)
 
     def test_missing_optional_properties(self):
@@ -71,7 +71,6 @@ class ReadCloudTests(unittest.TestCase):
             b"element face 1\nproperty list uchar int vertex_indices\nend_header\n"
             b"0 0 0\n1 0 0\n0 1 0\n3 0 1 2\n"
         )
-        path = self._write("faces.ply", header)
         with self.assertRaises(PlyError):
             parse_header(header)
 

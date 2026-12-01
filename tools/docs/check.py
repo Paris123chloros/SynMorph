@@ -168,7 +168,7 @@ class Doc:
                 self.rows.append((m.group(1), row_cells(line)))
 
     def refs(self) -> set:
-        found = set(t.upper() for t in ID_RE.findall(self.prose))
+        found = {t.upper() for t in ID_RE.findall(self.prose)}
         for meta in self.metas:
             for value in meta.values():
                 items = value if isinstance(value, list) else [value]
@@ -389,9 +389,8 @@ def check_secrets(paths, report: Report) -> None:
         for pattern, label in SECRET_PATTERNS:
             if pattern.search(text):
                 report.err(rel, f"possible secret ({label})")
-        if rel != "tools/docs/check.py" and rel != "AGENTS.md":
-            if USER_PATH_RE.search(text):
-                report.warn(rel, "contains a possible personal filesystem path")
+        if rel not in ("tools/docs/check.py", "AGENTS.md") and USER_PATH_RE.search(text):
+            report.warn(rel, "contains a possible personal filesystem path")
 
 
 def closure_definitions(docs) -> set:

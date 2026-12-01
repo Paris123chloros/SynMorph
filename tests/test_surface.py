@@ -28,7 +28,7 @@ class SurfaceTests(unittest.TestCase):
         from synmorph.stages.surface import reconstruct
 
         cloud = read_cloud(self.sphere)
-        mesh, stats = reconstruct(cloud, depth=5, density_quantile=0.0)
+        _mesh, stats = reconstruct(cloud, depth=5, density_quantile=0.0)
 
         self.assertGreater(stats["triangles"], 100)
         self.assertAlmostEqual(max(stats["extents"]), 20.0, delta=2.0)

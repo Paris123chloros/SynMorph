@@ -9,8 +9,8 @@ last_verified: 2026-12-01
 # Remaining development work
 
 Authoritative for *what is planned and in progress*. This is a current-state view, not a log:
-closed items move down, history lives in `development_history.md`. Requirements are in
-`docs/requirements.md`, decisions in `docs/architecture.md`.
+closed items leave this file entirely, and their closure is recorded in `development_history.md`.
+Requirements are in `docs/requirements.md`, decisions in `docs/architecture.md`.
 
 Status values: `proposed`, `research-required`, `approved`, `in-progress`, `blocked`,
 `implemented`, `validated`, `completed`, `deferred`, `rejected`, `superseded`.
@@ -35,37 +35,35 @@ Status values: `proposed`, `research-required`, `approved`, `in-progress`, `bloc
 | ID | Title | Status | Pri | Updated | Blocked by |
 |---|---|---|---|---|---|
 | TASK-0001 | Capture benchmark dataset for the JBL Go 3 reference object | in-progress | P0 | 2026-12-01 | - |
-| TASK-0002 | Validate scanner export ingest assumptions | proposed | P0 | 2026-12-01 | TASK-0001 |
+| TASK-0002 | Validate scanner export ingest assumptions | in-progress | P0 | 2026-12-01 | TASK-0001 |
 | TASK-0003 | Acquire a rigid metrology reference artifact | proposed | P0 | 2026-12-01 | - |
-| TASK-0004 | Draft and ratify the Phase 2 architecture proposal | approved | P1 | 2026-12-01 | - |
-| TASK-0005 | Bootstrap repository: git init, hooks, CI, secret scanning | blocked | P0 | 2026-12-01 | authorization |
-| TASK-0006 | Add LICENSE and SPDX headers | proposed | P1 | 2026-12-01 | TASK-0005 |
-| TASK-0007 | Wire the documentation checker into pre-commit and CI | proposed | P1 | 2026-12-01 | TASK-0005 |
 | TASK-0008 | Write the Phase 1 feasibility report | proposed | P0 | 2026-12-01 | TASK-0001, TASK-0002 |
+| TASK-0013 | Scanner-only vertical slice: surface reconstruction, repair and export | in-progress | P0 | 2026-12-01 | dependency install |
 <!-- ACTIVE:END -->
 
 ## Closed
 
-| ID | Title | Status | Pri | Updated | Record |
-|---|---|---|---|---|---|
-| TASK-0009 | Bootstrap the governance document set and checker | implemented | P0 | 2026-12-01 | HIST-0009 |
-| TASK-0010 | Raise the AGENTS.md line budget to 250 | implemented | P2 | 2026-12-01 | HIST-0011 |
-| TASK-0011 | Single-source document budgets into the checker | implemented | P2 | 2026-12-01 | HIST-0012 |
+Closed work does not accumulate here. A closure is recorded in `HIST`, with the task identifier in
+the `Closes` column of the history index, which is the permanent registry of closed identifiers.
+This is what keeps the active file bounded no matter how long the project runs.
 
-## Open questions
+## Questions
 
-Questions that block a named task. An answered question is marked `answered` with the resolving
-entry, and its row moves to Closed. Never delete a question.
+Questions that block a named task. Answered questions stay in place rather than disappearing, with
+the resolving identifier recorded; they are never deleted. An answered item is marked `answered`.
 
 <a id="questions"></a>
 
 | ID | Question | Status | Blocks |
 |---|---|---|---|
-| Q-0001 | What channel count and bit depth does the exported scanner texture use? | open | TASK-0002 |
+| Q-0001 | What channel count and bit depth does the exported scanner texture use? (resolved by RES-0003) | answered | - |
 | Q-0002 | Does MeshroomCL run on the reference machine, and at what throughput? | open | TASK-0008 |
 | Q-0003 | What working resolution policy should multi-view stereo use? | open | TASK-0004 |
 | Q-0004 | Which rigid reference artifact should anchor the metrology benchmark? | open | TASK-0003 |
 | Q-0005 | Which interactions must the MVP GUI support? | open | TASK-0004 |
+| Q-0006 | What is the field layout of the vendor calib.txt, and are those camera intrinsics? | open | TASK-0004 |
+| Q-0007 | Is the per-vertex luminance NIR intensity or visible-light albedo? | open | TASK-0004 |
+| Q-0008 | Project name: the remote repository is `SynMorph`, the package and documents are `MeshHelper` (resolved by HIST-0019) | answered | - |
 
 ## Risks
 

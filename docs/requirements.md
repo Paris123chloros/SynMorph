@@ -57,10 +57,13 @@ status: confirmed
 priority: P0
 since: 2026-12-01
 last_verified: 2026-12-01
+research: [RES-0001]
 ```
 
-- Scanner: PLY and ASC point clouds; RSCAN is proprietary and treated as opaque.
-- Scanner: individual passes and a merged cloud; albedo texture where exported.
+- Scanner: PLY (binary, float64 coordinates, unit normals, per-vertex luminance) and ASC.
+  RSCAN is proprietary and treated as opaque.
+- Scanner: individual passes and a merged cloud. No UV atlas and no visible colour is exported.
+- Vendor project metadata: XML project file and a calibration file.
 - Photography: image sets from a Nikon D3300 (24 MP) or equivalent.
 - Optional: external SfM/MVS output (sparse and dense clouds, camera poses).
 
@@ -77,7 +80,7 @@ arch: [ARCH-0001]
 ```
 
 Multi-pass scanner registration is delegated to the vendor tool (JMStudio merges automatically and
-manually). MeshHelper owns only cross-modal alignment (photogrammetry into the scanner frame) plus
+manually). SynMorph owns only cross-modal alignment (photogrammetry into the scanner frame) plus
 an optional refinement of already-aligned inputs.
 
 <a id="req-0005"></a>
@@ -207,15 +210,16 @@ modifying the core. Plugins are optional and must be distributable under a licen
 
 ```yaml
 class: functional
-status: unconfirmed
+status: confirmed
 priority: P1
 since: 2026-12-01
 last_verified: 2026-12-01
+research: [RES-0003]
 ```
 
-Working assumption: scanner albedo is monochrome (NIR), so visible colour must be projected from
-photography. If JMStudio proves to export genuine RGB textures, this requirement collapses into
-an optional enhancement. Resolution is tracked as RISK-0007.
+Measured: the scanner exports per-vertex luminance with no visible chroma and no UV atlas (see
+`research.md#res-0003`). Visible colour must therefore be projected from photography. The luminance
+channel stays usable for cross-modal matching, so RISK-0007 remains open but is not blocking.
 
 <a id="req-0014"></a>
 ### REQ-0014 - Processing budget

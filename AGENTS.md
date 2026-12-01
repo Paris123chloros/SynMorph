@@ -1,4 +1,4 @@
-# AGENTS.md - MeshHelper
+# AGENTS.md - SynMorph
 
 **Audience:** every AI agent and human contributor.
 **Ownership:** human-owned. Agents may *propose* edits to this file; only the maintainer ratifies them.
@@ -8,7 +8,7 @@ not diligence.
 
 ## 0. Project in one paragraph
 
-MeshHelper fuses structured-light scanner data (3DMakerpro Moose Lite, captured and merged in
+SynMorph fuses structured-light scanner data (3DMakerpro Moose Lite, captured and merged in
 JMStudio) with multi-view photography (Nikon D3300; COLMAP / Meshroom class pipelines) into one
 dimensionally accurate, watertight, 3D-printable mesh. Priority order: dimensional accuracy,
 geometric fidelity, surface detail, completeness, mesh integrity, reproducibility, efficiency,
@@ -104,16 +104,17 @@ Research never overrides a ratified decision; it only justifies superseding one.
 |---|---|---|---|
 | `AGENTS.md` | Router and invariants | yes | 250 lines |
 | `docs/requirements.md` | `REQ` entries, assumption register | yes | 400 lines |
-| `docs/architecture.md` | `ARCH` decisions, `COMP` map | yes | 900 lines |
+| `docs/architecture.md` | `ARCH` decisions, `COMP` map | yes | 1000 lines |
 | `remaining_dev_work.md` | Current state: roadmap, active `TASK`/`BUG`, `Q`, `RISK` | yes | 200 lines, 60 active rows |
 | `development_history.md` | `HIST` index, one line per event | yes | 120 lines |
 | `history/YYYY-QN.md` | Full `HIST` entries, append-only | yes | 100 entries per file |
-| `tasks/TASK-nnnn.md` | Detail for one non-trivial task | on demand | 100 lines |
-| `docs/research.md` | `RES` findings | not yet | 600 lines |
+| `tasks/*.md` | Detail for one non-trivial task, transient | on demand | 100 lines |
+| `docs/research.md` | `RES` findings | yes | 1000 lines |
 | `docs/benchmarks.md` | `BENCH` interpretation; numbers live in JSON | not yet | 300 lines |
 | `docs/capture_guide.md` | Physical capture protocol | not yet | 300 lines |
 | `SECURITY.md` | `SEC` policies | not yet | 300 lines |
 | `README.md` `CONTRIBUTING.md` `LICENSE` | Public-facing | not yet | - |
+| `*` | Ceiling across all markdown files | - | 40 files |
 
 A new document is created only if all three hold: it has a lifecycle no existing document has;
 the routing table needs it as a distinct hop; and keeping it inside an existing document would
@@ -121,6 +122,21 @@ breach that document's budget. Otherwise, add a section.
 
 This table is also the enforcement source: `tools/docs/check.py` parses it, so a document with no
 row is reported as sprawl and no budget can drift out of sync with this file.
+
+**Why these numbers.** A budget is the size at which a routed document is still cheap to read in
+full; 1000 lines is roughly 13k tokens. The router is the only file read every session, which is
+why it alone is capped at 250.
+
+**Growing a document: compact first, split second.** Superseded, promoted, or closed entries
+collapse to one line before any split is considered. If a file still exceeds its budget it splits
+into *domain* files under a directory, declared as one table row with a wildcard (`docs/research/*.md`),
+never one file per entry. A split that produces more than three files is a design smell.
+
+**Detail files are transient.** `tasks/TASK-nnnn.md` exists only while a task needs more than three
+lines of specification. It is deleted when the task closes, once the outcome is in `HIST`. Nothing
+may link to a task file path; link by identifier.
+
+**Ceiling.** At most 40 markdown files. Above that, adding a file requires removing or merging one.
 
 ## 7. Routing table
 
@@ -146,7 +162,8 @@ opportunistically fix unrelated defects; record a `BUG-` instead.
 
 **Complete a task.** Requires all of: acceptance criteria executed, a `TEST` reference, one
 `HIST` entry including any deviation from the plan, `last_verified` refreshed, the detail file (if
-any) compacted to a stub of at most 15 lines, and the active row moved to the closed table.
+any) deleted once its outcome is recorded, and the active row removed with the task identifier in
+the `Closes` column of the `HIST` index row.
 
 **Record a failure.** One `HIST` entry, at most 8 lines: what was tried, why it failed, what
 supersedes it. Failed approaches are the most valuable content in this repository. They are never
@@ -177,7 +194,7 @@ Plan edits that change scope require a `Q-`. Plan edits that are implementation 
 - Configuration comes from environment variables or `.env`; `.env` is ignored, `.env.example`
   holds placeholders only.
 - Datasets, point clouds, meshes, and run artifacts never enter git. Data lives outside the
-  repository, addressed by `MESHHELPER_DATA_ROOT`.
+  repository, addressed by `SYNMORPH_DATA_ROOT`.
 - Logs must not contain tokens, absolute user paths, or filenames that identify third parties.
 - Do not access existing secrets without explicit authorization.
 

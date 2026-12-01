@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Documentation integrity checker for MeshHelper.
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""Documentation integrity checker for SynMorph.
 
 Standard library only. Implements the checks described in AGENTS.md section 11.
 
@@ -11,6 +12,7 @@ Exit code 0 when no errors were found (warnings are allowed), 1 otherwise.
 from __future__ import annotations
 
 import datetime as dt
+import fnmatch
 import re
 import sys
 from collections import Counter
@@ -56,6 +58,7 @@ TABLE_ROW_RE = re.compile(r"^\|\s*`([^`]+)`\s*\|(.+)$")
 LINES_RE = re.compile(r"(\d+)\s+lines\b")
 ROWS_RE = re.compile(r"(\d+)\s+active rows\b")
 ENTRIES_RE = re.compile(r"(\d+)\s+entries per file\b")
+FILES_RE = re.compile(r"(\d+)\s+files\b")
 
 TASK_STATUSES = {
     "proposed",
@@ -267,6 +270,7 @@ def parse_budgets(text: str):
     line_budgets: dict = {}
     active_rows = None
     shard_entries = None
+    file_ceiling = None
     for line in text.splitlines():
         match = TABLE_ROW_RE.match(line)
         if not match:
@@ -285,7 +289,20 @@ def parse_budgets(text: str):
         found = ENTRIES_RE.search(budget_cell)
         if found:
             shard_entries = int(found.group(1))
-    return line_budgets, active_rows, shard_entries
+        found = FILES_RE.search(budget_cell)
+        if found:
+            file_ceiling = int(found.group(1))
+    return line_budgets, active_rows, shard_entries, file_ceiling
+
+
+def budget_for(line_budgets: dict, rel: str):
+    """Exact row first, then any wildcard row that matches the path."""
+    if rel in line_budgets:
+        return line_budgets[rel]
+    for key, value in line_budgets.items():
+        if "*" in key and fnmatch.fnmatch(rel, key):
+            return value
+    return None
 
 
 def check_budgets(docs, line_budgets, shard_entries, report: Report) -> None:
@@ -296,9 +313,7 @@ def check_budgets(docs, line_budgets, shard_entries, report: Report) -> None:
                 if entries > shard_entries:
                     report.err(doc.rel, f"{entries} entries exceeds budget of {shard_entries}")
             continue
-        budget = line_budgets.get(doc.rel)
-        if budget is None and doc.rel.startswith("tasks/") and doc.rel.endswith(".md"):
-            budget = line_budgets.get("tasks/TASK-nnnn.md")
+        budget = budget_for(line_budgets, doc.rel)
         if budget is None:
             report.err(doc.rel, "no budget row in the AGENTS.md document set table")
             continue
@@ -349,14 +364,20 @@ def check_history_rows(doc: Doc, report: Report) -> None:
             report.err(doc.rel, f"{rid} does not reference any other identifier")
 
 
-def check_docs_listed(docs, report: Report) -> None:
+def check_docs_listed(docs, line_budgets, report: Report) -> None:
     agents = next((d for d in docs if d.rel == "AGENTS.md"), None)
     if agents is None:
         report.err("AGENTS.md", "missing")
         return
+    patterns = [key for key in line_budgets if "*" in key]
     for doc in docs:
-        if doc.rel.startswith("docs/") and doc.rel not in agents.text:
-            report.err(doc.rel, "not listed in the AGENTS.md document set")
+        if not doc.rel.startswith("docs/"):
+            continue
+        if doc.rel in agents.text:
+            continue
+        if any(fnmatch.fnmatch(doc.rel, pattern) for pattern in patterns):
+            continue
+        report.err(doc.rel, "not listed in the AGENTS.md document set")
 
 
 def check_secrets(paths, report: Report) -> None:
@@ -373,6 +394,26 @@ def check_secrets(paths, report: Report) -> None:
                 report.warn(rel, "contains a possible personal filesystem path")
 
 
+def closure_definitions(docs) -> set:
+    """Identifiers defined by the Closes column of a history index table."""
+    found: set = set()
+    for doc in docs:
+        closes_col = None
+        for line in doc.prose.splitlines():
+            stripped = line.strip()
+            if not stripped.startswith("|"):
+                closes_col = None
+                continue
+            cells = [c.strip() for c in stripped.strip("|").split("|")]
+            if closes_col is None:
+                if cells and cells[0] == "ID" and "Closes" in cells:
+                    closes_col = cells.index("Closes")
+                continue
+            if closes_col < len(cells):
+                found.update(t.upper() for t in ID_RE.findall(cells[closes_col]))
+    return found
+
+
 def main() -> int:
     root = Path(__file__).resolve().parents[2]
     if len(sys.argv) > 1:
@@ -385,16 +426,20 @@ def main() -> int:
     agents = next((d for d in docs if d.rel == "AGENTS.md"), None)
     if agents is None:
         report.err("AGENTS.md", "missing")
-    line_budgets, row_budget, shard_entries = parse_budgets(agents.text if agents else "")
+    line_budgets, row_budget, shard_entries, file_ceiling = parse_budgets(
+        agents.text if agents else ""
+    )
     if not line_budgets:
         report.err("AGENTS.md", "could not parse the document set table in section 6")
 
     check_duplicates(docs, report)
-    known = defined_ids(docs)
+    known = defined_ids(docs) | closure_definitions(docs)
     check_references(docs, known, report)
     check_links(docs, report)
     if line_budgets:
         check_budgets(docs, line_budgets, shard_entries, report)
+        if file_ceiling is not None and len(docs) > file_ceiling:
+            report.err("repository", f"{len(docs)} markdown files exceeds ceiling of {file_ceiling}")
 
     work = next((d for d in docs if d.rel == "remaining_dev_work.md"), None)
     if work is not None:
@@ -404,7 +449,7 @@ def main() -> int:
     if history is not None:
         check_history_rows(history, report)
 
-    check_docs_listed(docs, report)
+    check_docs_listed(docs, line_budgets, report)
 
     candidates = [(d.path, d.rel) for d in docs]
     for extra in (".gitignore", ".env.example"):

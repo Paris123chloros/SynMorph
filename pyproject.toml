@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "synmorph"
+version = "0.1.0"
+description = "Hybrid 3D reconstruction from structured-light scans and multi-view photography"
+requires-python = ">=3.11"
+license = "AGPL-3.0-or-later"
+license-files = ["LICENSE"]
+authors = [{ name = "SynMorph contributors" }]
+keywords = ["3d-reconstruction", "photogrammetry", "structured-light", "3d-printing"]
+classifiers = [
+    "Development Status :: 2 - Pre-Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Science/Research",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Scientific/Engineering",
+]
+
+# The core is dependency-free by design (ARCH-0009). Geometry stages declare their
+# own requirements and import lazily, so ingest, artifacts and validation work on a
+# bare Python installation.
+dependencies = []
+
+[project.optional-dependencies]
+geometry = ["numpy>=1.26", "open3d>=0.18"]
+dev = ["pytest>=8"]
+
+[project.scripts]
+synmorph = "synmorph.cli.main:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

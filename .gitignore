@@ -1,0 +1,81 @@
+# Secrets - never commit. .env.example holds placeholders only.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+credentials/
+
+# Local configuration overrides
+*.local.toml
+*.local.yaml
+*.local.yml
+
+# Datasets, scans, meshes and run artifacts never enter git.
+# Real data lives outside the repository, addressed by MESHHELPER_DATA_ROOT.
+data/
+datasets/
+runs/
+out/
+logs/
+*.log
+
+# Geometry and image payloads
+*.ply
+*.asc
+*.rscan
+*.pcd
+*.xyz
+*.stl
+*.obj
+*.3mf
+*.glb
+*.gltf
+*.usdz
+*.dcm
+*.npy
+*.npz
+*.raw
+*.hdr
+
+# Explicit exceptions: small, synthetic fixtures are allowed in git.
+!tests/fixtures/**
+!docs/img/**
+
+# Scratch space for exploration. Never committed.
+scratch/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Editors and OS
+.idea/
+.vscode/
+*.swp
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Build and packaging outputs
+*.spec.bak
+*.exe
+*.msi
+*.blockmap

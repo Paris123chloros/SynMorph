@@ -17,10 +17,10 @@ from synmorph.stages.ingest import ingest
 
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="synmorph",
+        prog="meshhelper",
         description="Hybrid 3D reconstruction from structured-light scans and photography.",
     )
-    parser.add_argument("--version", action="version", version=f"synmorph {__version__}")
+    parser.add_argument("--version", action="version", version=f"meshhelper {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
 
     inspect_cmd = sub.add_parser("inspect", help="summarise a PLY file without writing anything")
@@ -63,6 +63,13 @@ def _build_parser() -> argparse.ArgumentParser:
     surface_cmd.add_argument(
         "--deep-checks", action="store_true", help="also run the slow self-intersection test"
     )
+    surface_cmd.add_argument(
+        "--fill-holes",
+        type=float,
+        default=None,
+        metavar="PERIMETER",
+        help="close boundary loops up to this perimeter (model units); default: report only",
+    )
     surface_cmd.add_argument("--store", default=None, help="optional artifact store directory")
 
     return parser
@@ -85,7 +92,8 @@ def main(argv: list | None = None) -> int:
             from synmorph.core.artifacts import ArtifactStore, sha256_file
             from synmorph.io.ply import read_cloud
             from synmorph.stages.export import export_mesh
-            from synmorph.stages.surface import reconstruct
+            from synmorph.stages.repair import repair
+            from synmorph.stages.surface import measure, reconstruct
 
             cloud = read_cloud(args.path, max_points=args.max_points)
             mesh, stats = reconstruct(
@@ -94,6 +102,7 @@ def main(argv: list | None = None) -> int:
                 density_quantile=args.density_quantile,
                 deep_checks=args.deep_checks,
             )
+            mesh, repair_report = repair(mesh, max_perimeter=args.fill_holes)
             written = export_mesh(mesh, args.out)
             summary = {
                 "source": str(args.path),
@@ -108,7 +117,14 @@ def main(argv: list | None = None) -> int:
                     "max_points": args.max_points,
                 },
                 "mesh": stats,
+                "repair": repair_report,
             }
+            if repair_report.get("filled_faces"):
+                summary["mesh_after_repair"] = measure(mesh)
+            if written.suffix.lower() == ".stl":
+                from synmorph.stages.export import verify_export
+
+                summary["export_check"] = verify_export(written)
             if args.store:
                 store = ArtifactStore(args.store)
                 digest = store.put_file(written)

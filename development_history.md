@@ -36,6 +36,8 @@ Shards: `history/2026-Q4.md` (current).
 | HIST-0018 | 2026-12-01 | Scanner-only slice runs end to end; Poisson output is manifold but not watertight | RES-0007, TASK-0013 | - |
 | HIST-0019 | 2026-12-01 | Package, CLI and project renamed to SynMorph to match the remote; history keeps the old name | ARCH-0019 | Q-0008 |
 | HIST-0020 | 2026-12-01 | Boundary repair added; watertightness measured from topology after an Open3D false negative | RES-0008, RES-0007 | TASK-0013 |
+| HIST-0021 | 2026-12-01 | Exported STL measures 758 boundary edges, matching an external slicer; export is now verified | RES-0008 | - |
+| HIST-0022 | 2026-12-01 | Added a context tool so each task can run in a fresh conversation | ARCH-0006 | - |
 
 ## Index policy
 

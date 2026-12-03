@@ -19,6 +19,23 @@ SUPPORTED = {
 }
 
 
+def verify_export(path: str | Path, *, weld_decimals: int = 6) -> dict:
+    """Re-read an exported STL and measure the topology a consumer would see.
+
+    Exporting to STL discards vertex sharing, so the in-memory topology and the file
+    are not the same claim. Measuring the written artifact is what makes the
+    printability report honest.
+    """
+    from synmorph.io.stl import read_stl
+    from synmorph.stages.topology import edge_statistics
+
+    raw = read_stl(path, weld_decimals=weld_decimals)
+    stats = edge_statistics(raw)
+    stats["vertices"] = int(len(raw.vertices))
+    stats["triangles"] = int(len(raw.triangles))
+    return stats
+
+
 def export_mesh(mesh, path: str | Path, *, write_ascii: bool = False) -> Path:
     o3d = _import_open3d()
     target = Path(path)

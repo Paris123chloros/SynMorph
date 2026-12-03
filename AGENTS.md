@@ -154,8 +154,9 @@ may link to a task file path; link by identifier.
 
 ## 8. Workflows
 
-**Start a task.** Read the active row. Restate its acceptance criterion in one sentence. If the
-task needs a decision that is not recorded in `docs/architecture.md`, stop and raise a `Q-`.
+**Start a task.** Read the active row. Load the minimum with `python tools/context.py TASK-nnnn`.
+Restate its acceptance criterion in one sentence. If the
+ task needs a decision that is not recorded in `docs/architecture.md`, stop and raise a `Q-`.
 
 **Implement.** Change only what the task authorizes. Keep the change reviewable. Do not
 opportunistically fix unrelated defects; record a `BUG-` instead.
@@ -201,11 +202,11 @@ Plan edits that change scope require a `Q-`. Plan edits that are implementation 
 ## 11. Validation
 
 ```
-python tools/docs/check.py
+python tools/verify.py
 ```
 
-Run before every commit. It validates identifiers, anchors, links, statuses, staleness, budgets,
-document sprawl, and secret patterns. A failing check blocks the change.
+Run before every commit. It runs the documentation checker and the unit test suite. A failing check
+blocks the change.
 
 ## 12. Prohibitions
 

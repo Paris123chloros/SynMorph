@@ -121,6 +121,10 @@ def main(argv: list | None = None) -> int:
             }
             if repair_report.get("filled_faces"):
                 summary["mesh_after_repair"] = measure(mesh)
+            if written.suffix.lower() == ".stl":
+                from synmorph.stages.export import verify_export
+
+                summary["export_check"] = verify_export(written)
             if args.store:
                 store = ArtifactStore(args.store)
                 digest = store.put_file(written)

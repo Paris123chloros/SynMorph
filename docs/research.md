@@ -188,3 +188,10 @@ the false negative is data-dependent rather than a general API bug.
 
 Consequence: watertightness is measured from the face array in `stages/topology.py`, and the
 library flag is reported only as a diagnostic. A boolean from a dependency is not a measurement.
+
+Exporting changes the count again. The same mesh written to STL and welded at six decimals measures
+**758** boundary edges rather than 757, which is exactly what an external slicer reported
+independently. STL discards vertex sharing, so the topology of the file is whatever the consumer's
+weld produces, and that is the only topology a printer ever sees. Export therefore re-reads what it
+wrote and measures it; the CLI reports the result as `export_check`. After filling, the written file
+measures 0 boundary edges, 0 non-manifold edges and Euler characteristic 2.
